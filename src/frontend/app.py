@@ -1,16 +1,63 @@
 
+import os
+import sys
+import tempfile
+from pathlib import Path
+
 import requests
 import streamlit as st
+from dotenv import load_dotenv
 
 
-API_BASE_URL = "http://127.0.0.1:8000"
+# Resolve project root and fix Python imports
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+
+load_dotenv(PROJECT_ROOT / ".env")
 
 st.set_page_config(
     page_title="Enterprise PDF Knowledge Agent",
     page_icon="📚",
     layout="wide"
 )
+
+
+def get_setting(name, default=None):
+    value = os.getenv(name)
+
+    if value:
+        return value
+
+    try:
+        return st.secrets.get(name, default)
+    except Exception:
+        return default
+
+
+RAG_MODE = str(get_setting("RAG_MODE", "api")).lower()
+
+API_BASE_URL = get_setting(
+    "API_BASE_URL",
+    "http://127.0.0.1:8000"
+)
+
+MAX_FILE_SIZE = 10 * 1024 * 1024
+
+
+# Load Groq API key
+groq_key = get_setting("GROQ_API_KEY")
+
+if groq_key:
+    os.environ["GROQ_API_KEY"] = str(groq_key)
+
+
+@st.cache_resource
+def get_rag_pipeline():
+    from src.generation.rag_pipeline import RAGPipeline
+    return RAGPipeline()
 
 
 def check_api():
@@ -25,62 +72,81 @@ def check_api():
         return False
 
 
-def upload_pdf(uploaded_file):
-    try:
-        files = {
-            "file": (
-                uploaded_file.name,
-                uploaded_file.getvalue(),
-                "application/pdf"
-            )
-        }
-
-        response = requests.post(
-            f"{API_BASE_URL}/ingest",
-            files=files,
-            timeout=180
+def upload_pdf_api(uploaded_file):
+    files = {
+        "file": (
+            uploaded_file.name,
+            uploaded_file.getvalue(),
+            "application/pdf"
         )
-
-        if response.status_code == 200:
-            return response.json(), None
-
-        try:
-            error = response.json().get("detail", response.text)
-        except ValueError:
-            error = response.text
-
-        return None, error
-
-    except requests.RequestException as error:
-        return None, str(error)
-
-
-def ask_question(question, source, top_k):
-    payload = {
-        "question": question,
-        "top_k": top_k,
-        "source": source if source else None
     }
 
+    response = requests.post(
+        f"{API_BASE_URL}/ingest",
+        files=files,
+        timeout=180
+    )
+
+    if response.status_code == 200:
+        return response.json()
+
     try:
-        response = requests.post(
-            f"{API_BASE_URL}/ask",
-            json=payload,
-            timeout=180
-        )
+        error = response.json().get("detail", response.text)
+    except ValueError:
+        error = response.text
 
-        if response.status_code == 200:
-            return response.json(), None
+    raise ValueError(error)
 
-        try:
-            error = response.json().get("detail", response.text)
-        except ValueError:
-            error = response.text
 
-        return None, error
+def upload_pdf_direct(uploaded_file):
+    rag = get_rag_pipeline()
 
-    except requests.RequestException as error:
-        return None, str(error)
+    safe_filename = Path(uploaded_file.name).name
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        temp_path = Path(temp_dir) / safe_filename
+
+        temp_path.write_bytes(uploaded_file.getvalue())
+
+        chunks_count = rag.ingest_pdf(str(temp_path))
+
+    return {
+        "message": "PDF ingested successfully.",
+        "filename": safe_filename,
+        "chunks_created": chunks_count
+    }
+
+
+def ask_api(question, source, top_k):
+    response = requests.post(
+        f"{API_BASE_URL}/ask",
+        json={
+            "question": question,
+            "top_k": top_k,
+            "source": source if source else None
+        },
+        timeout=180
+    )
+
+    if response.status_code == 200:
+        return response.json()
+
+    try:
+        error = response.json().get("detail", response.text)
+    except ValueError:
+        error = response.text
+
+    raise ValueError(error)
+
+
+def ask_direct(question, source, top_k):
+    rag = get_rag_pipeline()
+
+    return rag.ask(
+        question=question,
+        top_k=top_k,
+        source=source if source else None
+    )
 
 
 # Header
@@ -94,15 +160,26 @@ st.markdown(
 st.divider()
 
 
-# API status
-api_online = check_api()
+# Connection status
+if RAG_MODE == "direct":
+    try:
+        get_rag_pipeline()
+        app_online = True
+        st.success("RAG Engine: Connected")
 
-if api_online:
-    st.success("API Status: Connected")
+    except Exception as error:
+        app_online = False
+        st.error(f"RAG Engine initialization failed: {error}")
+
 else:
-    st.error(
-        "API is not running. Start FastAPI before using this application."
-    )
+    app_online = check_api()
+
+    if app_online:
+        st.success("API Status: Connected")
+    else:
+        st.error(
+            "API is not running. Start FastAPI before using this application."
+        )
 
 
 # Session state
@@ -137,26 +214,27 @@ with upload_tab:
             f"({uploaded_file.size / (1024 * 1024):.2f} MB)"
         )
 
-        if st.button(
+        if uploaded_file.size > MAX_FILE_SIZE:
+            st.error("PDF file exceeds the 10 MB size limit.")
+
+        elif st.button(
             "Upload and Process PDF",
             type="primary",
-            disabled=not api_online
+            disabled=not app_online
         ):
 
-            with st.spinner("Processing PDF and generating embeddings..."):
+            try:
+                with st.spinner(
+                    "Processing PDF and generating embeddings..."
+                ):
+                    if RAG_MODE == "direct":
+                        result = upload_pdf_direct(uploaded_file)
+                    else:
+                        result = upload_pdf_api(uploaded_file)
 
-                result, error = upload_pdf(uploaded_file)
-
-            if error:
-                st.error(f"Upload failed: {error}")
-
-            else:
                 st.success(result["message"])
 
-                st.write(
-                    f"**Filename:** {result['filename']}"
-                )
-
+                st.write(f"**Filename:** {result['filename']}")
                 st.write(
                     f"**Chunks created:** {result['chunks_created']}"
                 )
@@ -168,13 +246,18 @@ with upload_tab:
 
                 st.session_state.selected_source = result["filename"]
 
+            except Exception as error:
+                st.error(f"Upload failed: {error}")
+
 
 # Question answering section
 with ask_tab:
 
     st.subheader("Ask Questions About Your Documents")
 
-    source_options = ["All documents"] + st.session_state.uploaded_sources
+    source_options = (
+        ["All documents"] + st.session_state.uploaded_sources
+    )
 
     selected_source = st.selectbox(
         "Select document",
@@ -202,7 +285,7 @@ with ask_tab:
     if st.button(
         "Generate Answer",
         type="primary",
-        disabled=not api_online
+        disabled=not app_online
     ):
 
         if not question.strip():
@@ -215,25 +298,27 @@ with ask_tab:
                 else selected_source
             )
 
-            with st.spinner("Searching documents and generating answer..."):
-
-                result, error = ask_question(
-                    question,
-                    source,
-                    top_k
-                )
-
-            if error:
-                st.error(f"Question answering failed: {error}")
-
-            else:
+            try:
+                with st.spinner(
+                    "Searching documents and generating answer..."
+                ):
+                    if RAG_MODE == "direct":
+                        result = ask_direct(
+                            question,
+                            source,
+                            top_k
+                        )
+                    else:
+                        result = ask_api(
+                            question,
+                            source,
+                            top_k
+                        )
 
                 st.subheader("AI Answer")
-
                 st.markdown(result["answer"])
 
                 st.divider()
-
                 st.subheader("Sources")
 
                 if result["sources"]:
@@ -260,6 +345,9 @@ with ask_tab:
 
                 else:
                     st.info("No document sources were found.")
+
+            except Exception as error:
+                st.error(f"Question answering failed: {error}")
 
 
 st.divider()
