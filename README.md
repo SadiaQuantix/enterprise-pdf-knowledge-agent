@@ -30,36 +30,36 @@ Built with Python, Sentence Transformers, FAISS, Groq, FastAPI, and Streamlit.
           Streamlit Frontend
                   |
                   v
-             FastAPI
+               FastAPI
                   |
                   v
-            RAG Pipeline
+             RAG Pipeline
                   |
           +-------+-------+
           |               |
           v               v
-    PDF Ingestion     Question Input
+     PDF Ingestion    Question Input
           |               |
           v               v
-    Text Extraction   Embedding Model
+    Text Extraction  Embedding Model
           |               |
           v               v
-     Text Chunking    FAISS Retrieval
+     Text Chunking   FAISS Retrieval
           |               |
           v               v
-    Embeddings        Relevant Chunks
+      Embeddings     Relevant Chunks
           |               |
           v               v
-       FAISS --------> Prompt Builder
+        FAISS ------> Prompt Builder
                           |
                           v
                        Groq LLM
                           |
                           v
-                    AI Answer
+                      AI Answer
                           |
                           v
-                  Source Citations
+                   Source Citations
 ```
 
 ## Technology Stack
@@ -89,29 +89,25 @@ enterprise-pdf-knowledge-agent/
 ├── src/
 │   ├── api/
 │   │   └── main.py
-│   │
 │   ├── frontend/
 │   │   └── app.py
-│   │
 │   ├── generation/
 │   │   ├── llm.py
 │   │   ├── prompt.py
 │   │   └── rag_pipeline.py
-│   │
 │   ├── ingestion/
 │   │   ├── embeddings.py
 │   │   ├── pdf_loader.py
 │   │   ├── pipeline.py
 │   │   └── text_splitter.py
-│   │
 │   └── retrieval/
 │       ├── retriever.py
 │       └── vector_store.py
 │
 ├── tests/
 ├── .gitignore
-├── requirements.txt
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
 ## Installation
@@ -119,7 +115,7 @@ enterprise-pdf-knowledge-agent/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/SadiaQuantix/enterprise-pdf-knowledge-agent.git
 cd enterprise-pdf-knowledge-agent
 ```
 
@@ -129,27 +125,27 @@ cd enterprise-pdf-knowledge-agent
 python -m venv venv
 ```
 
-Activate it on Windows:
+Activate on Windows CMD:
 
-```bash
-venv\Scripts\activate
+```cmd
+venv\Scripts\activate.bat
 ```
 
 ### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### 4. Configure Groq API key
 
-Set your Groq API key in Windows CMD:
+In Windows CMD:
 
 ```cmd
 set GROQ_API_KEY=your_groq_api_key
 ```
 
-Get an API key from [Groq Console](https://console.groq.com/).
+Get your API key from [Groq Console](https://console.groq.com/).
 
 Keep your API key private. Never commit it to GitHub.
 
@@ -161,19 +157,17 @@ Start the FastAPI backend:
 python -m uvicorn src.api.main:app --reload
 ```
 
-Start the Streamlit frontend in a second terminal:
+Open a second terminal, activate the same virtual environment, and start Streamlit:
 
 ```bash
 streamlit run src/frontend/app.py
 ```
 
-Open the application using the local URL displayed by Streamlit.
+Open the local URL displayed by Streamlit.
 
 FastAPI interactive documentation:
 
-```text
 http://127.0.0.1:8000/docs
-```
 
 ## API Endpoints
 
@@ -194,7 +188,7 @@ http://127.0.0.1:8000/docs
 }
 ```
 
-The `source` field is optional. Omit it or set it to `null` to search across all ingested documents.
+The `source` field is optional. Use `null` to search across all ingested documents.
 
 ## Testing
 
@@ -204,9 +198,9 @@ Run the complete automated test suite:
 python -m pytest tests -v
 ```
 
-**Latest verified test result: 37 passed.**
+**Latest verified result: 37 tests passed.**
 
-The test suite covers embeddings, PDF loading, text splitting, vector storage, retrieval, prompt generation, LLM integration, and RAG ingestion and pipeline behavior.
+Tests cover embeddings, PDF loading, text splitting, vector storage, retrieval, prompt generation, LLM integration, and RAG ingestion and pipeline behavior.
 
 ## Upload Constraints
 
@@ -214,13 +208,13 @@ The test suite covers embeddings, PDF loading, text splitting, vector storage, r
 - Maximum upload size: 10 MB.
 - Password-protected PDFs are not supported.
 - Duplicate documents are rejected.
-- Document embeddings and metadata are persisted locally.
+- Embeddings and metadata are persisted locally.
 
 ## Current Project Status
 
 Core RAG engine, API backend, Streamlit frontend, document persistence, and automated tests are implemented and tested.
 
-GitHub publishing and cloud deployment are the next steps.
+GitHub publishing is complete. Cloud deployment is the next step.
 
 ## Future Improvements
 
@@ -236,4 +230,3 @@ GitHub publishing and cloud deployment are the next steps.
 **SadiaQuantix**
 
 AI/ML Engineering Projects
-
