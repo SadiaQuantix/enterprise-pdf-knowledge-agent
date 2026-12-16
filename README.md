@@ -1,82 +1,53 @@
-# Enterprise PDF Knowledge Agent
+# 📚 Enterprise PDF Knowledge Agent
 
-An AI-powered document intelligence system that enables users to upload PDF documents and ask natural-language questions using Retrieval-Augmented Generation (RAG).
+An AI-powered document intelligence application that lets users upload PDF documents and ask natural-language questions using Retrieval-Augmented Generation (RAG).
 
-Built with Python, Sentence Transformers, FAISS, Groq, FastAPI, and Streamlit.
+\<p align="center">   \<a href="[https://enterprise-pdf-knowledge-agent-3c8xj9ezkwyefcnx7jecai.streamlit.app/](https://enterprise-pdf-knowledge-agent-3c8xj9ezkwyefcnx7jecai.streamlit.app/)">     🚀 \*\*Live Demo\*\*   \</a>   |   \<a href="[https://github.com/SadiaQuantix/enterprise-pdf-knowledge-agent](https://github.com/SadiaQuantix/enterprise-pdf-knowledge-agent)">     💻 \*\*GitHub Repository\*\*   \</a> \</p>
 
-## Features
+## ✨ Features
 
-- PDF document ingestion and text extraction
+- PDF document upload and text extraction
 - Intelligent text chunking
 - Semantic embeddings using Sentence Transformers
 - FAISS vector similarity search
 - Retrieval-Augmented Generation (RAG)
 - Context-aware question answering
 - Document-specific and all-document search
-- Source citations with page numbers
+- Source citations with document names and page numbers
+- Similarity scores for retrieved passages
 - Duplicate document detection
-- Persistent vector storage
-- REST API with FastAPI
+- Persistent local vector storage
+- FastAPI REST API
 - Interactive Streamlit frontend
-- PDF validation and 10 MB upload limit
 - Automated test suite
 
-## Architecture
+## 🏗️ Architecture
 
-```text
-                 User
-                  |
-                  v
-          Streamlit Frontend
-                  |
-                  v
-               FastAPI
-                  |
-                  v
-             RAG Pipeline
-                  |
-          +-------+-------+
-          |               |
-          v               v
-     PDF Ingestion    Question Input
-          |               |
-          v               v
-    Text Extraction  Embedding Model
-          |               |
-          v               v
-     Text Chunking   FAISS Retrieval
-          |               |
-          v               v
-      Embeddings     Relevant Chunks
-          |               |
-          v               v
-        FAISS ------> Prompt Builder
-                          |
-                          v
-                       Groq LLM
-                          |
-                          v
-                      AI Answer
-                          |
-                          v
-                   Source Citations
-```
+**Local architecture:**
 
-## Technology Stack
+User → Streamlit Frontend → FastAPI → RAG Pipeline
 
-| Technology | Purpose |
-|---|---|
-| Python | Core programming |
-| PyMuPDF | PDF text extraction |
-| Sentence Transformers | Semantic embeddings |
-| FAISS | Vector similarity search |
-| Groq | LLM inference |
-| FastAPI | Backend REST API |
-| Streamlit | Interactive frontend |
-| Pydantic | Request validation |
-| Pytest | Automated testing |
+**Cloud architecture:**
 
-## Project Structure
+User → Streamlit Cloud → Direct RAG Pipeline
+
+The RAG pipeline processes documents, generates embeddings, retrieves relevant chunks using FAISS, and sends contextual information to the Groq language model to generate answers with source citations.
+
+## 🛠️ Technology Stack
+
+| Technology            | Purpose                                   |
+| --------------------- | ----------------------------------------- |
+| Python                | Core programming                          |
+| PyMuPDF               | PDF text extraction                       |
+| Sentence Transformers | Semantic embeddings                       |
+| FAISS                 | Vector similarity search                  |
+| Groq                  | LLM inference                             |
+| FastAPI               | Backend REST API                          |
+| Streamlit             | Interactive frontend and cloud deployment |
+| Pydantic              | Data validation                           |
+| Pytest                | Automated testing                         |
+
+## 📂 Project Structure
 
 ```text
 enterprise-pdf-knowledge-agent/
@@ -105,12 +76,12 @@ enterprise-pdf-knowledge-agent/
 │       └── vector_store.py
 │
 ├── tests/
+├── requirements.txt
 ├── .gitignore
-├── README.md
-└── requirements.txt
+└── README.md
 ```
 
-## Installation
+## 🚀 Run Locally
 
 ### 1. Clone the repository
 
@@ -119,45 +90,43 @@ git clone https://github.com/SadiaQuantix/enterprise-pdf-knowledge-agent.git
 cd enterprise-pdf-knowledge-agent
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate on Windows CMD:
+Windows:
 
-```cmd
-venv\Scripts\activate.bat
+```bash
+venv\Scripts\activate
 ```
 
 ### 3. Install dependencies
 
 ```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-### 4. Configure Groq API key
+### 4. Configure Groq API Key
 
-In Windows CMD:
+Create a `.env` file in the project root:
 
-```cmd
-set GROQ_API_KEY=your_groq_api_key
+```env
+GROQ_API_KEY=your_groq_api_key
 ```
 
-Get your API key from [Groq Console](https://console.groq.com/).
+Never commit API keys or secrets to GitHub.
 
-Keep your API key private. Never commit it to GitHub.
-
-## Running the Application
-
-Start the FastAPI backend:
+### 5. Start FastAPI
 
 ```bash
 python -m uvicorn src.api.main:app --reload
 ```
 
-Open a second terminal, activate the same virtual environment, and start Streamlit:
+### 6. Start Streamlit
+
+Open another terminal:
 
 ```bash
 streamlit run src/frontend/app.py
@@ -167,66 +136,76 @@ Open the local URL displayed by Streamlit.
 
 FastAPI interactive documentation:
 
+```text
 http://127.0.0.1:8000/docs
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | API information |
-| GET | `/health` | Health check |
-| POST | `/ingest` | Upload and process PDF |
-| POST | `/ask` | Ask questions about documents |
-
-### Example Question Request
-
-```json
-{
-  "question": "What does this document explain?",
-  "top_k": 3,
-  "source": "sample.pdf"
-}
 ```
 
-The `source` field is optional. Use `null` to search across all ingested documents.
+## ☁️ Cloud Deployment
 
-## Testing
+The Streamlit application is deployed using Streamlit Community Cloud.
 
-Run the complete automated test suite:
+**Live Application:**
+
+[https://enterprise-pdf-knowledge-agent-3c8xj9ezkwyefcnx7jecai.streamlit.app/](https://enterprise-pdf-knowledge-agent-3c8xj9ezkwyefcnx7jecai.streamlit.app/)
+
+Cloud configuration uses Streamlit Secrets:
+
+```toml
+RAG_MODE = "direct"
+GROQ_API_KEY = "your_groq_api_key"
+```
+
+The API key must be stored securely in Streamlit Secrets, never in source code.
+
+**Note:** Cloud-hosted files and vector indexes may be temporary and can be lost when the application restarts. Local vector storage is separate from cloud storage.
+
+## 🔌 API Endpoints
+
+| Method | Endpoint  | Description                   |
+| ------ | --------- | ----------------------------- |
+| GET    | `/`       | API information               |
+| GET    | `/health` | Health check                  |
+| POST   | `/ingest` | Upload and process PDF        |
+| POST   | `/ask`    | Ask questions about documents |
+
+## 🧪 Testing
+
+Run the automated test suite:
 
 ```bash
-python -m pytest tests -v
+python -m pytest tests -q
 ```
 
 **Latest verified result: 37 tests passed.**
 
-Tests cover embeddings, PDF loading, text splitting, vector storage, retrieval, prompt generation, LLM integration, and RAG ingestion and pipeline behavior.
+The test suite covers PDF loading, embeddings, text splitting, vector storage, retrieval, prompt generation, LLM integration, and RAG pipeline behavior.
 
-## Upload Constraints
+## 🔒 Important Notes
 
 - PDF files only.
-- Maximum upload size: 10 MB.
+- Local API upload limit: 10 MB.
 - Password-protected PDFs are not supported.
 - Duplicate documents are rejected.
-- Embeddings and metadata are persisted locally.
+- Groq API access requires an API key.
+- Cloud storage is not guaranteed to persist across restarts.
 
-## Current Project Status
+## 📌 Project Status
 
-Core RAG engine, API backend, Streamlit frontend, document persistence, and automated tests are implemented and tested.
+- Core RAG pipeline implemented.
+- FastAPI backend implemented and tested.
+- Streamlit frontend implemented and tested.
+- Semantic retrieval and source citations verified.
+- 37 automated tests passed.
+- Public GitHub repository available.
+- Streamlit Cloud deployment successful.
+- Live PDF ingestion and question-answering verified.
 
-GitHub publishing is complete. Cloud deployment is the next step.
-
-## Future Improvements
-
-- Cloud deployment
-- User authentication and access control
-- Multi-user document management
-- Improved document processing
-- Advanced retrieval strategies
-- Production monitoring and logging
-
-## Author
+## 👩‍💻 Author
 
 **SadiaQuantix**
 
 AI/ML Engineering Projects
+
+---
+
+*Built as a practical AI/ML engineering project to explore document intelligence, semantic retrieval, and Generative AI.*
