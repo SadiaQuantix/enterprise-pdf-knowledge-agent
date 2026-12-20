@@ -2,7 +2,7 @@
 
 An AI-powered document intelligence application that lets users upload PDF documents and ask natural-language questions using Retrieval-Augmented Generation (RAG).
 
-\<p align="center">   \<a href="[https://enterprise-pdf-knowledge-agent-3c8xj9ezkwyefcnx7jecai.streamlit.app/](https://enterprise-pdf-knowledge-agent-3c8xj9ezkwyefcnx7jecai.streamlit.app/)">     🚀 \*\*Live Demo\*\*   \</a>   |   \<a href="[https://github.com/SadiaQuantix/enterprise-pdf-knowledge-agent](https://github.com/SadiaQuantix/enterprise-pdf-knowledge-agent)">     💻 \*\*GitHub Repository\*\*   \</a> \</p>
+**Live Demo:** [Open Application](https://enterprise-pdf-knowledge-agent-3c8xj9ezkwyefcnx7jecai.streamlit.app/) | **GitHub Repository:** [View Source Code](https://github.com/SadiaQuantix/enterprise-pdf-knowledge-agent)
 
 ## ✨ Features
 
