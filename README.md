@@ -4,6 +4,14 @@ An AI-powered document intelligence application that lets users upload PDF docum
 
 **Live Demo:** [Open Application](https://enterprise-pdf-knowledge-agent-3c8xj9ezkwyefcnx7jecai.streamlit.app/) | **GitHub Repository:** [View Source Code](https://github.com/SadiaQuantix/enterprise-pdf-knowledge-agent)
 
+## 🎬 Demo Video
+
+Watch the project walkthrough and see the PDF upload, document question-answering, and source-citation workflow in action:
+
+[▶️ Watch the Enterprise PDF Knowledge Agent Demo on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7540285389757026306/)
+
+
+
 ## ✨ Features
 
 - PDF document upload and text extraction
