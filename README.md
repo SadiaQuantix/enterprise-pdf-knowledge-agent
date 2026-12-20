@@ -13,16 +13,16 @@ Watch the project walkthrough and see the PDF upload, document question-answerin
 ## 🖼️ Application Screenshots
 
 ### 1. Application Interface
-![Enterprise PDF Knowledge Agent interface](Screenshot%202026-12-16%20160312.png)
+![Enterprise PDF Knowledge Agent interface](assets/screenshots/Screenshot%202026-12-16%20160312.png)
 
 ### 2. PDF Upload and Ingestion
-![PDF upload and successful ingestion](Screenshot%202026-12-20%20105533.png)
+![PDF upload and successful ingestion](assets/screenshots/Screenshot%202026-12-20%20105533.png)
 
 ### 3. AI-Generated Answer
-![AI-generated answer](Screenshot%202026-12-20%20105731.png)
+![AI-generated answer](assets/screenshots/Screenshot%202026-12-20%20105731.png)
 
 ### 4. Retrieved Sources and Similarity Scores
-![Retrieved sources, page numbers, and similarity scores](Screenshot%202026-12-20%20105754.png)
+![Retrieved sources, page numbers, and similarity scores](assets/screenshots/Screenshot%202026-12-20%20105754.png)
 
 
 
